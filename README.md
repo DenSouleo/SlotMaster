@@ -6,8 +6,8 @@ A slot results tracker that runs in the browser. Everything a user enters (resul
 
 - `index.html` is the app
 - `library.json` is the list of games users can add to their list (name and photo of each game)
-- `manifest.webmanifest`, `sw.js` and `icons/` let people install it on a phone home screen and use it offline
-- `vendor/` holds the chart libraries
+- `manifest.webmanifest`, `sw.js` and the `.png` icons let people install it on a phone home screen and use it offline
+- There are no folders: every file sits next to `index.html`
 
 ## Releasing more games
 
