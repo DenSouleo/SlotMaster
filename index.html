@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SLOTMASTER</title>
 <meta name="description" content="Track your slot results: daily results, plays, bet sizes and games.">
-<meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SLOTMASTER"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" id="tc" content="#0d0e10">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SLOTMASTER"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>#sp{position:fixed;inset:0;z-index:99999;background:#8c0f16;overflow:hidden;transition:opacity .45s ease;animation:spSafe .4s ease 4.5s forwards}#sp.out{opacity:0;pointer-events:none}
@@ -17,6 +17,11 @@
 @keyframes spCr{0%{transform:translateY(0)}38%{transform:translateY(-3.4px)}78%{transform:translateY(.5px)}100%{transform:translateY(0)}}
 @keyframes spSafe{to{opacity:0;visibility:hidden}}@media (prefers-reduced-motion:reduce){#sp .spc,#sp .spw,#sp .spb{animation:none}#sp{transition:none}}</style>
 <script>
+/* Dark is the default look. A choice saved in Settings (light, dark or auto) wins. Runs before the page is drawn, so there is no flash of light. */
+(function(){var r=document.documentElement,t=null,d=true;try{t=localStorage.getItem('theme')}catch(e){}
+ if(t==='auto'){d=false;try{d=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}}else if(t==='light')d=false;
+ if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',d?'dark':'light');
+ var m=document.getElementById('tc');if(m)m.setAttribute('content',d?'#0d0e10':'#f2f3f6')})();
 /* SLOTMASTER: local storage and game library for the standalone (GitHub) version.
    Replaces the Claude database with one that lives in this browser (IndexedDB). */
 (function(){
@@ -104,7 +109,7 @@ function libLoad(){
   if(j&&Array.isArray(j.games)){window.SM_INFO.src='net';try{Promise.resolve(S.setMeta('library',j)).catch(function(){})}catch(e){}return j}
   return tmo(Promise.resolve(S.getMeta('library')),3000).catch(function(){return null}).then(function(c){if(c){window.SM_INFO.src='cache'}return c||null})
  }).then(function(j){var l=libFrom(j);window.SM_LIB=l;window.LIBM=new Map(l.map(function(g){return[g.id,g]}));window.SM_INFO.count=l.length;window.SM_INFO.updated=j&&typeof j.updated==='string'?j.updated.slice(0,10):'';smAbout()}).catch(function(){})}
-var BUILD='20261221-1938';window.SM_BUILD=BUILD;
+var BUILD='20261221-1949';window.SM_BUILD=BUILD;
 function smAbout(){var e=$('abt');if(!e)return;var i=window.SM_INFO;e.textContent=(i.count?'Game library: '+i.count+' games'+(i.updated?' · updated '+i.updated:'')+(i.src==='cache'?' · offline copy':''):'The game library could not be loaded. Connect to the internet and reload.')+' · version '+BUILD}
 
 /* ---------- starter games: a new user starts with these 10 already in their list, once ---------- */
@@ -582,7 +587,7 @@ main{padding-bottom:48px}
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 let CUR={c:"EUR",s:"€",p:"p"};
-try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);const c=JSON.parse(localStorage.getItem("cur")||"null");if(c&&typeof c.s==="string"){const s=c.s.replace(/[<>&"'`]/g,"").slice(0,5);if(s)CUR={c:String(c.c||"custom").slice(0,8),s,p:c.p==="s"?"s":"p"}}}catch(e){}
+document.documentElement.setAttribute("data-theme","dark");try{const t=localStorage.getItem("theme");if(t==="auto")document.documentElement.removeAttribute("data-theme");else if(t==="light")document.documentElement.setAttribute("data-theme","light");const c=JSON.parse(localStorage.getItem("cur")||"null");if(c&&typeof c.s==="string"){const s=c.s.replace(/[<>&"'`]/g,"").slice(0,5);if(s)CUR={c:String(c.c||"custom").slice(0,8),s,p:c.p==="s"?"s":"p"}}}catch(e){}
 const cu=a=>{const s=CUR.s;return CUR.p==="s"?a+"\u00a0"+s:/^[A-Za-z]+$/.test(s)?s+"\u00a0"+a:s+a};
 const RAW=``;
 const seed=RAW.trim()?RAW.trim().split("\n").map(l=>{const[a,w,c,n]=l.split("|"),[d,m]=a.split("/");return{date:`2026-${m.padStart(2,"0")}-${d.padStart(2,"0")}`,win:+w,cnt:c===""?null:+c,note:n||"",mj:/major/i.test(n)?+((n.match(/(\d+)x\s*(?:\d+k\s*)?major/i)||[0,1])[1]):0,gd:/grand/i.test(n)?1:0}}):[];
@@ -868,11 +873,11 @@ addEventListener("resize",()=>{DPO&&dpPlace()});addEventListener("scroll",()=>{D
 function fbReset(){$("from").value="";$("to").value="";$("fl").value="";$("mt").value="t";TL=30;render()}
 
 const CURS=[["EUR","€","p","Euro"],["USD","$","p","US dollar"],["GBP","£","p","British pound"],["CHF","CHF","p","Swiss franc"],["CAD","C$","p","Canadian dollar"],["AUD","A$","p","Australian dollar"],["NZD","NZ$","p","New Zealand dollar"],["SEK","kr","s","Swedish krona"],["NOK","kr","s","Norwegian krone"],["DKK","kr","s","Danish krone"],["PLN","zł","s","Polish złoty"],["CZK","Kč","s","Czech koruna"],["HUF","Ft","s","Hungarian forint"],["JPY","¥","p","Japanese yen"],["AED","AED","p","UAE dirham"],["INR","₹","p","Indian rupee"]];
-let THEME="auto",curT=null,curLast=0;try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")THEME=t}catch(e){}
+let THEME="dark",curT=null,curLast=0;try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark"||t==="auto")THEME=t}catch(e){}
 function csf(a,b){const g=document.createDocumentFragment(),s=document.createElement("span");s.className="cs";s.textContent=CUR.s;g.append(a||"",s,b||"");return g}
 function cph(e,t){e.dataset.pt=t;e.placeholder=t.replace("{c}",CUR.s)}
 function rerender(){try{if(!$("v-res").hidden)render();else if(!$("v-games").hidden)gRender(true)}catch(e){}}
-function themeSet(t,save){THEME=t;const r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);if(save){try{localStorage.setItem("theme",t)}catch(e){}}GRN=CV("--g");RED=CV("--r");AC=CV("--ac");setSync();rerender()}
+function themeSet(t,save){THEME=t;const r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);if(save){try{localStorage.setItem("theme",t)}catch(e){}}GRN=CV("--g");RED=CV("--r");AC=CV("--ac");try{const m=document.getElementById("tc");if(m)m.content=getComputedStyle(r).getPropertyValue("--pg").trim()||m.content}catch(e){}setSync();rerender()}
 function curUI(){document.querySelectorAll(".cs").forEach(e=>{e.textContent=CUR.s});document.querySelectorAll("[data-pt]").forEach(e=>{e.placeholder=e.dataset.pt.replace("{c}",CUR.s)});try{evEls={};$("gevb").replaceChildren();Object.values(gc).forEach(c=>{Object.values(c.rows).forEach(r=>r.el.remove());c.rows={}})}catch(e){}setSync()}
 function curApply(o,save){const s=String(o.s==null?"€":o.s).replace(/[<>&"'`]/g,"").trim().slice(0,5);CUR={c:String(o.c||"custom").slice(0,8),s:s||"€",p:o.p==="s"?"s":"p"};try{localStorage.setItem("cur",JSON.stringify(CUR))}catch(e){}curUI();if(save){curLast=Date.now();curSave()}rerender()}
 function curSave(){const n=$("curm");clearTimeout(curT);curT=setTimeout(async()=>{try{const d=await claude.use("db");if(!d){if(n)n.textContent="Saved on this device";return}await d.doc("settings/app").set({id:"app",c:CUR.c,s:CUR.s,p:CUR.p});if(n){n.textContent="Saved";setTimeout(()=>{if(n.textContent==="Saved")n.textContent=""},1500)}}catch(e){if(n)n.textContent="Saved on this device only"}},500)}
